@@ -19,7 +19,7 @@ body:json {
 }
 
 script:pre-request {
-  // a random day 3..60 days ahead, so repeated runs never collide with earlier gigs or bookings
+  // a random day 3..60 days ahead, so repeated runs rarely collide with earlier gigs or bookings (a `down -v` reset clears it)
   const start = new Date(Date.now() + (3 + Math.floor(Math.random() * 58)) * 86400000);
   start.setUTCMinutes(0, 0, 0);
   const iso = (d) => d.toISOString().replace(/\.\d+Z$/, "Z");

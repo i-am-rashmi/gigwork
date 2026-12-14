@@ -40,9 +40,10 @@ hire, then the failure cases. The automated version, which CI runs on every buil
 Notes:
 
 - Runtime variables live as long as the Bruno session. Close the app and you log in again.
-- Each run picks a random day 3 to 60 days ahead for the gig, so repeated runs on the same accounts never meet an
-  earlier run's gig or booking. Accounts and gigs from earlier runs stay in your local database; reset it with
-  `docker compose -f infra/docker-compose.yml down -v` when you want a clean slate.
+- Each run picks a random day 3 to 60 days ahead for the gig, so repeated runs on the same accounts rarely meet an
+  earlier run's gig or booking. If two runs pick the same day, the earlier booking blocks the confirm; a
+  `docker compose -f infra/docker-compose.yml down -v` reset clears it. Accounts and gigs from earlier runs stay in
+  your local database until you reset it.
 - `02-failures` continues from the state the happy flow left behind (a confirmed hire on one gig). It cancels that
   hire, hires again and has the Poster cancel the gig, so run the happy flow again before repeating it.
 - The last failure cases wait 1.5 seconds before checking that the hire was cancelled: the Hiring module reacts to

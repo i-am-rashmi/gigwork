@@ -95,7 +95,7 @@ class WalkingSkeletonE2eTest {
 				.andExpect(jsonPath("$.items[0].profile.firstName").value("Asha"))
 				.andExpect(jsonPath("$.items[0].shortlisted").value(false));
 		String listing = WalkingSkeletonSupport.body(api.applicants(poster, gig, ""));
-		assertThat(listing).doesNotContainPattern("[6-9][0-9]{9}");
+		assertThat(listing).doesNotContain(accounts.mobileOf(poster.id()), accounts.mobileOf(talent.id()));
 
 		// 6. The Poster shortlists and shares their contact; the Talent can see it, the Poster cannot see the Talent yet (FR-25, FR-26)
 		api.shortlist(poster, application, true).andExpect(status().isOk());

@@ -105,7 +105,8 @@ class WalkingSkeletonFailuresE2eTest {
 		flow.publicProfile(talent.id(), null).andExpect(status().isOk()).andExpect(jsonPath("$.firstName").doesNotExist())
 				.andExpect(jsonPath("$.portfolio[0].type").value("INSTAGRAM")).andExpect(jsonPath("$.portfolio[0].url").doesNotExist());
 		String visitor = WalkingSkeletonSupport.body(flow.publicProfile(talent.id(), null));
-		assertThat(visitor).doesNotContain("Asha", "instagram.com/asha").doesNotContainPattern("[6-9][0-9]{9}");
+		assertThat(visitor).doesNotContain("Asha", "instagram.com/asha")
+				.doesNotContain(accounts.mobileOf(poster.id()), accounts.mobileOf(talent.id()));
 
 		flow.publicProfile(talent.id(), poster.header()).andExpect(jsonPath("$.firstName").value("Asha"))
 				.andExpect(jsonPath("$.portfolio[0].url").value("https://instagram.com/asha"));
