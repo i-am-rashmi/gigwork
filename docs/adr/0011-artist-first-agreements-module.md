@@ -45,7 +45,7 @@ The glossary already uses **booking** for the time a confirmed hire reserves (`a
 - **A new core module, `agreements`** (schema `agreements`), owns enquiries, enquiry form settings, default policies, proposals and their versions, proposal templates and agreements. It follows ADR-0003 and ADR-0004: other modules use only its public API and events.
 - **Poster** now means anyone hiring Talent, whether by publishing a gig or by booking a Talent directly. There is still one account type and two roles (glossary).
 - **Templates, not packages.** Any proposal can be saved as a template. A template keeps only reusable terms (price, inclusions, policies) and drops the Poster, dates and location. Using a template copies it into a new draft; there is no live link, so editing a template never changes a sent proposal or an agreement.
-- **Gigs and Hiring stay as built** and become a discovery path. How a confirmed hire can lead into a proposal is designed later, with the data model.
+- **The gig flow is parked.** Posting gigs, applying, shortlisting, contact consent and hiring stay as built and keep working, but get no new work. The flow has more rules than artists or Posters need, so it will be redesigned and simplified later, most likely so that a gig also ends in a proposal and an agreement, giving GigWork one way to book an artist.
 - **Phases are re-ordered** (PRD, Phases): the Agreements flow for on-site work comes next; commissions follow; matching, notifications and search come after; AI gig drafting moves to the AI phase.
 
 ## Consequences
@@ -59,7 +59,7 @@ The glossary already uses **booking** for the time a confirmed hire reserves (`a
 **What gets harder**
 
 - Availability must reserve time for an agreement as well as for a hire, under the same no-overlap guarantee (NFR-14). This changes `availability.booking` and is designed separately in the data model.
-- Two ways to reach a confirmed booking (hire and agreement) exist side by side until they are connected.
+- Two ways to reach a confirmed booking (hire and agreement) exist side by side until the gig flow is redesigned. In the meantime a booking records which one reserved it (data model).
 - The matching and notifications work (the Java vs Go benchmark) moves later.
 
 **What would make us revisit this decision**

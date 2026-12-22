@@ -2,7 +2,7 @@
 
 Status: Draft · Last updated 2026-12-22
 
-> **Direction change (2026-12-22, ADR-0011):** GigWork is now artist-first. The main flow is enquiry → proposal → agreement, started from the Posters a Talent already works with; gigs, applications and hiring remain as a discovery path. New requirements are FR-37 to FR-50 and NFR-82 to NFR-87; the phases are re-ordered.
+> **Direction change (2026-12-22, ADR-0011):** GigWork is now artist-first. The main flow is enquiry → proposal → agreement, started from the Posters a Talent already works with; the gig flow (posting, applying, shortlisting, hiring) is parked: it keeps working as built, gets no new work, and will be simplified later. New requirements are FR-37 to FR-50 and NFR-82 to NFR-87; the phases are re-ordered.
 
 This doc holds the agreed problem statement and functional requirements. Non-functional requirements, components and data come next, in that order.
 
@@ -342,11 +342,11 @@ GigWork is built in vertical slices: Phase 1 delivers a thin but complete path f
 | --- | --- | --- | --- |
 | 1 | Core loop (API only) | FR-1, FR-2, FR-3, FR-3a, FR-4 to FR-8, FR-15, FR-16, FR-18, FR-19, a plain list of open gigs (basic FR-9), FR-23 to FR-27, FR-29, FR-31, FR-36. Categories, cities and zones loaded as seed data. No frontend: demoed through the API (Swagger and a request collection). The walking skeleton is complete. | One gig goes from posted to applied, shortlisted and hired |
 | 2 | Artist core: enquiries, proposals and agreements for on-site work (API only) | FR-37 to FR-48, NFR-82 to NFR-87 | A Talent shares an enquiry link, turns an enquiry into a proposal, the Poster accepts it with OTP, and both receive the agreement PDF; a revised proposal supersedes it |
-| 3 | Commissions, matching and notifications | FR-49, FR-20, FR-21, FR-22, FR-28, FR-30, FR-32 | A commission from enquiry to delivered; publishing a gig notifies matching Talent within seconds; Java vs Go fan-out benchmark |
+| 3 | Commissions; redesign of the gig flow | FR-49. A simpler gig flow, most likely ending in proposals and agreements (replacing parts of FR-23 to FR-29); then matching and notifications (FR-20, FR-21, FR-22, FR-30, FR-32) for the redesigned flow | A commission from enquiry to delivered; a gig answered with proposals and booked through an agreement; publishing a gig notifies matching Talent within seconds; Java vs Go fan-out benchmark |
 | 4 | Browse and search | Full FR-9, FR-10, FR-11, FR-12, FR-33, FR-34, FR-35 | Anyone can find Talent and gigs by zone, category and date |
 | 5 | AI, category proposals and web frontend | AI gig drafting (FR-13, FR-14, FR-17), AI proposal drafting (FR-50), F-6. Separately, a React/Next.js web app calling the API, if time allows | A proposal drafted from a pasted chat; a gig drafted from one sentence; the main flows usable in a browser |
 
-AI gig drafting was in Phase 1 after the walking skeleton; it moved to Phase 5 with the artist-first direction (ADR-0011).
+AI gig drafting was in Phase 1 after the walking skeleton; it moved to Phase 5 with the artist-first direction (ADR-0011). The gig flow built in Phase 1 (FR-15 to FR-19, FR-23 to FR-29) is parked: it keeps working but gets no new work until its Phase 3 redesign. FR-28 (the Talent starting a hire) is dropped from the plan until then.
 
 ## Monetisation readiness (parked)
 
@@ -382,7 +382,7 @@ Monetisation is off at launch, and gig payments stay offline with no commission.
 - **F-8 Preferred work zones for notifications.** A Talent is also notified for gigs in zones they choose, even outside their radius (for example, someone in one suburb who regularly works in another part of the city).
 - **F-9 Ongoing engagements (retainers).** Work that continues over time rather than on dates, for example managing a social media account. Phase 1 gigs are dated work only (FR-16); retainers would need their own lifecycle (terms, renewal, ending) and are not designed yet.
 - **F-10 International.** Posters abroad commissioning Indian Talent, then Talent outside India. Needs currencies beyond INR (NFR-82 already stores a currency), email-only accounts (FR-3 and NFR-37 require an Indian mobile today), cross-border payments through a licensed partner, and GDPR alongside the DPDP rules.
-- **F-11 Connect hiring to agreements.** A confirmed hire on a gig (FR-27) starts a proposal prefilled from the gig, so the gig path ends in the same agreement record. Designed with the data model.
+- **F-11 Gig flow ends in agreements.** Replaced by the Phase 3 redesign of the gig flow: Talent answer a gig with a proposal, and the Poster accepts one, so every booking comes from an agreement.
 
 ## Open questions
 
