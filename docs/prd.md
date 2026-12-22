@@ -1,6 +1,8 @@
 # GigWork — Requirements
 
-Status: Draft · Last updated 2026-11-11
+Status: Draft · Last updated 2026-12-22
+
+> **Direction change (2026-12-22, ADR-0011):** GigWork is now artist-first. The main flow is enquiry → proposal → agreement, started from the Posters a Talent already works with; gigs, applications and hiring remain as a discovery path. New requirements are FR-37 to FR-50 and NFR-82 to NFR-87; the phases are re-ordered.
 
 This doc holds the agreed problem statement and functional requirements. Non-functional requirements, components and data come next, in that order.
 
@@ -12,6 +14,9 @@ Creative and artistic talent and the people who want to hire them find each othe
 - **Availability:** Posters can see who is free on their date.
 - **Trust:** Posters can judge quality before hiring.
 - **Timing:** Talent hear about relevant gigs as soon as they are posted.
+- **Proof:** Talent and Posters agree price, date and scope on WhatsApp, so the agreed terms exist only in a chat. When a booking goes wrong (a late cancellation, a no-show, an unpaid balance), neither side has a clear record of what was agreed.
+
+**Artist-first (ADR-0011).** Most bookings start outside any marketplace, from an Instagram DM or a referral, and many artists already use a Google Form or Jotform in their bio for enquiries. GigWork's first job is to help a Talent with the Posters they already have: a better enquiry form, a quick proposal, and an accepted agreement both sides can rely on. The aim is that an artist replies "book me on GigWork" because it protects them. Discovery of new Talent and gigs builds on top of that.
 
 **Focus categories (Phase 1, fixed list):** photographers, videographers, DJs, emcees, bands and live music, content creators, mehendi artists, event curators and organisers, painting, sketching and caricature artists, makeup artists, dance choreographers, video editors and content writers. The focus is artistic and talent-based work, mostly in person.
 
@@ -24,9 +29,9 @@ Creative and artistic talent and the people who want to hire them find each othe
 
 ## Actors
 
-- **Visitor:** anyone not logged in.
+- **Visitor:** anyone not logged in. A visitor can send an enquiry to a Talent (FR-37).
 - **Talent:** a user offering a service. A talent profile is an add-on to an account, not a separate account type.
-- **Poster:** a user who publishes a gig. Any account can be a Poster, and one account can be both.
+- **Poster:** a user who hires Talent, either by publishing a gig or by booking a Talent directly (enquiry and agreement). Any account can be a Poster, and one account can be both.
 - **Admin:** the platform operator.
 - **System:** timers and background jobs (reminders, expiry, notifications).
 
@@ -96,6 +101,29 @@ Creative and artistic talent and the people who want to hire them find each othe
 - **FR-35** Users can report a gig or profile, and an Admin can hide it.
 
 * **FR-36** An Admin can turn features on or off without a release, globally or per city (later also per Talent tier). Every flag has a safe default, and each change is recorded in the audit log.
+
+### Enquiries (ADR-0014)
+
+- **FR-37** Every active Talent profile has a public enquiry form at a shareable link, for example to put in an Instagram bio. Visitors submit it without logging in. The form has default fields for the Talent's categories (for example date and time, locality, event type, number of people, budget, a description and reference image links), which the Talent can switch off, plus up to 5 custom questions of fixed types: short text, long text, single choice and number. The Poster gives a name, a preferred contact method and at least one way to be reached: mobile, email or a social media handle. Locations are a locality or map point, never a street address (NFR-35). Submitting shares the contact details the Poster typed with that Talent only, for replying; this is separate from the gig reveal flow (FR-26).
+- **FR-38** When the requested time overlaps one of the Talent's active bookings, the form shows that the Talent isn't available then, without saying why. A Talent can set a minimum notice (in days); a request with less notice is still accepted but marked as a rush request for both sides.
+- **FR-39** A Talent can save default policies: advance, cancellation terms, delivery and other notes, as text. They are shown on the enquiry form, where the Poster ticks that they have read them, and copied into every new proposal, where the Talent can change them.
+- **FR-40** A Talent sees their enquiries in an inbox, newest first, and is notified of each new one (in-app, and email where verified). An enquiry is New, Responded, Converted (to a proposal), Declined or Archived. Enquiries whose requested time has passed are archived automatically. Converting an enquiry creates a draft proposal with its details filled in, and the proposal records the enquiry it came from.
+- **FR-41** The enquiry form is protected without login: a hidden honeypot field (a submission that fills it is accepted silently and dropped), rate limits (NFR-87) and a cap on enquiries per Talent per day.
+
+### Proposals and agreements (ADR-0012, ADR-0013)
+
+- **FR-42** A Talent can create a proposal from scratch, from an enquiry (FR-40) or from a template (FR-48). A proposal has: the Poster's name and mobile number or email address; a title; what is included (text); the date and time of the work (for on-site work) with its locality; a price (an amount and a currency); and the terms, prefilled from the default policies (FR-39). The Talent shares it as a link, for example on WhatsApp. The required fields are kept to what a Talent needs to record a booking just agreed in a chat.
+- **FR-43** Only the Talent edits a proposal. Each edit after it is sent creates a new version. The Talent can withdraw a sent proposal that has not been accepted. A sent proposal expires 7 days after sending by default (the Talent can change this per proposal), and for on-site work never later than the start time.
+- **FR-44** The Poster opens the link, signs in or signs up with OTP (FR-1) using the mobile number or email address the proposal was addressed to, and accepts or declines the version shown. A different account can read the proposal but can't accept it. Acceptance names that version and is refused if a newer one exists; the Poster is then shown the newer one. On acceptance, in one transaction: an agreement is created with a copy of the accepted terms, the acceptance is recorded, the proposal becomes Accepted, and for on-site work the Talent's time is reserved under the same no-overlap rule as hires (FR-29). A Talent cannot hold an agreement and a confirmed hire that overlap.
+- **FR-45** An agreement is a record of proof and is never edited. It stores the accepted terms, a hash of them, and an acceptance record (the Poster's account, the verified channel used, the time, the IP address and the device). Both sides receive a PDF of it at acceptance, showing the terms, the hash and the acceptance details, and can view it in the app afterwards.
+- **FR-46** An agreement is Active, Completed, Cancelled or Superseded. Either side can mark it completed; if neither does, it completes automatically 3 days (configurable) after the work ends. Either side can cancel it, giving an optional reason; the Talent's reserved time is released and the other side is notified. GigWork records cancellations but doesn't enforce the agreement's cancellation terms or mediate between the two sides: they resolve problems directly, using the agreement as their record.
+- **FR-47** To change an active agreement, the Talent sends a revised proposal linked to it. If the Poster accepts, a new agreement is created and the old one becomes Superseded, in one transaction; if the Poster declines or the proposal expires, the original agreement stays as it is. An agreement can have at most one open revised proposal. Superseded agreements are kept.
+- **FR-48** A Talent can save any proposal as a template, which keeps only the reusable parts (title, inclusions, price and terms) and drops the Poster, dates and location. Creating a proposal from a template copies it; later edits to the template don't change proposals already created from it.
+
+### Commissions and AI proposal drafting (later phases)
+
+- **FR-49 (Phase 3)** Commissions: work made away from the Poster and delivered later (a painting, a banner, an edited video). A proposal can have a delivery deadline instead of a time slot, and a delivery mode (pickup, shipping or digital; shipping addresses are shared directly, as in NFR-35). The Talent keeps a simple progress log (for example sketch shared, final delivered). Commissions reserve capacity rather than a time slot; how is designed with the data model.
+- **FR-50 (Phase 5)** A Talent can paste a chat (for example from WhatsApp) and the AI drafts a proposal from it, asking for anything it can't find rather than guessing (as in FR-14). The Talent always reviews and sends it; the AI never sends a proposal.
 
 ## Non-functional requirements
 
@@ -190,6 +218,11 @@ Least privilege: each person sees the minimum they need for their next step. Eve
 | Applicants for a gig | Only that gig's Poster |
 | Number of applicants | Hidden from Talent (Phase 1) |
 | An application's note | That gig's Poster and the applicant |
+| An enquiry and the Poster's contact details in it | Only the Talent it was sent to |
+| A Talent's enquiry form, default policies and minimum notice | Everyone, including visitors |
+| A Talent's bookings on the enquiry form | Only as "not available" for the requested time, never what the booking is |
+| A proposal | The Talent, and anyone with its unguessable link (to read). Only the Poster it was addressed to can accept or decline it |
+| An agreement, its acceptance record and PDF | The Talent and the Poster who accepted it |
 
 | ID | Requirement | From phase | Measured by |
 | --- | --- | --- | --- |
@@ -290,16 +323,30 @@ An LLM is slow, costs money per call, can be wrong in plausible-looking ways, an
 | NFR-80 | Every draft records the prompt version and model version that produced it; prompts are versioned in the repository | 1 | Draft records |
 | NFR-81 | English only in the first release | 1 | Eval set language |
 
+### Agreements
+
+| ID | Requirement | From phase | Measured by |
+| --- | --- | --- | --- |
+| NFR-82 | Every price is stored as an amount in the currency's smallest unit (an integer) with its ISO 4217 currency code; there are no bare rupee decimals. Phase 2 accepts INR only | 2 | Schema review; tests |
+| NFR-83 | Times are stored in UTC; a date that is local to the Talent (such as an all-day booking) is read in the Talent's time zone, stored as an IANA zone name | 2 | Tests across time zones |
+| NFR-84 | Agreements are append-only: the core's database user can't update agreement terms or update or delete acceptance records; status changes go through one audited path | 2 | Integration test with the core's database user |
+| NFR-85 | Accepting a proposal is exactly-once: concurrent accepts of the same proposal create one agreement, a retried request with the same idempotency key returns the same agreement, and an accept naming an old version is refused | 2 | Concurrency and retry tests |
+| NFR-86 | An agreement's hash is computed from a canonical serialisation of its terms, so the same terms always give the same hash and any change to a term changes it | 2 | Unit tests |
+| NFR-87 | Enquiry limits (starting values, configurable): at most 5 enquiries per IP address per hour, 3 per contact per Talent per day, and 100 per Talent per day | 2 | Integration tests, including parallel requests |
+
 ## Phases
 
 GigWork is built in vertical slices: Phase 1 delivers a thin but complete path from posting a gig to hiring someone, and each later phase improves that working path rather than adding a disconnected area.
 
 | Phase | Theme | Requirements | Demo at the end |
 | --- | --- | --- | --- |
-| 1 | Core loop + AI gig drafting (API only) | FR-1, FR-2, FR-3, FR-3a, FR-4 to FR-8, FR-15, FR-16, FR-18, FR-19, a plain list of open gigs (basic FR-9), FR-23 to FR-27, FR-29, FR-31, FR-36. Then, after the walking skeleton works end to end, AI gig drafting: FR-13, FR-14, FR-17. Categories, cities and zones loaded as seed data. No frontend: demoed through the API (Swagger and a request collection). | One gig goes from posted (by form or from one sentence via AI) to applied, shortlisted and hired |
-| 2 | Matching and notifications | FR-20, FR-21, FR-22, FR-28, FR-30, FR-32 | Publishing a gig notifies matching Talent within seconds; Java vs Go fan-out benchmark |
-| 3 | Browse and search | Full FR-9, FR-10, FR-11, FR-12, FR-33, FR-34, FR-35 | Anyone can find Talent and gigs by zone, category and date |
-| 4 | Category proposals; web frontend (stretch) | F-6. Separately, a React/Next.js web app calling the API, if time allows | A Talent proposes a new category and the AI evaluates it; the main flows usable in a browser |
+| 1 | Core loop (API only) | FR-1, FR-2, FR-3, FR-3a, FR-4 to FR-8, FR-15, FR-16, FR-18, FR-19, a plain list of open gigs (basic FR-9), FR-23 to FR-27, FR-29, FR-31, FR-36. Categories, cities and zones loaded as seed data. No frontend: demoed through the API (Swagger and a request collection). The walking skeleton is complete. | One gig goes from posted to applied, shortlisted and hired |
+| 2 | Artist core: enquiries, proposals and agreements for on-site work (API only) | FR-37 to FR-48, NFR-82 to NFR-87 | A Talent shares an enquiry link, turns an enquiry into a proposal, the Poster accepts it with OTP, and both receive the agreement PDF; a revised proposal supersedes it |
+| 3 | Commissions, matching and notifications | FR-49, FR-20, FR-21, FR-22, FR-28, FR-30, FR-32 | A commission from enquiry to delivered; publishing a gig notifies matching Talent within seconds; Java vs Go fan-out benchmark |
+| 4 | Browse and search | Full FR-9, FR-10, FR-11, FR-12, FR-33, FR-34, FR-35 | Anyone can find Talent and gigs by zone, category and date |
+| 5 | AI, category proposals and web frontend | AI gig drafting (FR-13, FR-14, FR-17), AI proposal drafting (FR-50), F-6. Separately, a React/Next.js web app calling the API, if time allows | A proposal drafted from a pasted chat; a gig drafted from one sentence; the main flows usable in a browser |
+
+AI gig drafting was in Phase 1 after the walking skeleton; it moved to Phase 5 with the artist-first direction (ADR-0011).
 
 ## Monetisation readiness (parked)
 
@@ -313,6 +360,7 @@ Monetisation is off at launch, and gig payments stay offline with no commission.
 - **Promoted Talent (F-4 for ProMax)**, never overriding availability, category match or relevance.
 - **Planner/business Poster plan:** higher limits; search Talent by "free on this date" without exposing busy blocks.
 - **Payments scope moves earlier:** platform purchases (subscriptions, boosts) split from gig payments; idempotent webhooks, recurring billing, GST invoices, price versioning, refunds.
+- **Advances through GigWork (idea, 2026-12-22):** the Poster pays the advance in the app; it is held and released to the Talent on a schedule (for example part of it a set number of days before the work, the rest after completion), with a refund if the Talent cancels or doesn't show up and a guaranteed share for the Talent if the Poster cancels late. Questions to settle first: a no-show refund only covers money still held; holding money means GigWork must judge no-show claims, reversing ADR-0013's "record, not mediator"; GigWork can't hold the money itself and would use a licensed payment aggregator's split and delayed-settlement features; and a small fee on advances, unlike a commission, pays for a visible service.
 - **Forward a gig** when a Talent is booked that day, and **concierge posting** on behalf of planners.
 - **Reviews moved earlier**, as a simple rating tied to the FR-32 outcome.
 - **Profile analytics** for paid tiers.
@@ -329,14 +377,21 @@ Monetisation is off at launch, and gig payments stay offline with no commission.
 - **F-3** Reviews and ratings.
 - **F-4** Promoted (paid) Talent, shown as clearly labelled recommendations alongside AI drafts.
 - **F-5** An AI-assisted portfolio builder inside the app.
-- **F-6 (Phase 2) Category proposals.** A Talent who can't find their category can propose one. The proposal is held as not-live: the Talent isn't matched or found under it yet. An AI evaluation checks it for duplicates and synonyms of existing categories, fit with the focus (artistic and talent-based work) and policy problems, and records pros and cons. A clear, non-duplicate proposal is created automatically, even if only one Talent proposed it, and becomes available to AI drafting straight away. Anything with a conflict or low confidence goes to an Admin for approval.
+- **F-6 (Phase 5) Category proposals.** A Talent who can't find their category can propose one. The proposal is held as not-live: the Talent isn't matched or found under it yet. An AI evaluation checks it for duplicates and synonyms of existing categories, fit with the focus (artistic and talent-based work) and policy problems, and records pros and cons. A clear, non-duplicate proposal is created automatically, even if only one Talent proposed it, and becomes available to AI drafting straight away. Anything with a conflict or low confidence goes to an Admin for approval.
 - **F-7 Saved drafts.** Posters can leave gig drafts and finish them later, either kept for 24–48 hours in a cache or stored for 14 days in a separate draft table. Not in the initial phases; to be decided once a frontend shows whether people need it.
 - **F-8 Preferred work zones for notifications.** A Talent is also notified for gigs in zones they choose, even outside their radius (for example, someone in one suburb who regularly works in another part of the city).
 - **F-9 Ongoing engagements (retainers).** Work that continues over time rather than on dates, for example managing a social media account. Phase 1 gigs are dated work only (FR-16); retainers would need their own lifecycle (terms, renewal, ending) and are not designed yet.
+- **F-10 International.** Posters abroad commissioning Indian Talent, then Talent outside India. Needs currencies beyond INR (NFR-82 already stores a currency), email-only accounts (FR-3 and NFR-37 require an Indian mobile today), cross-border payments through a licensed partner, and GDPR alongside the DPDP rules.
+- **F-11 Connect hiring to agreements.** A confirmed hire on a gig (FR-27) starts a proposal prefilled from the gig, so the gig path ends in the same agreement record. Designed with the data model.
 
 ## Open questions
 
 - Which cities come after Bengaluru, and on what criteria (a business decision; the design only needs to support many cities).
+- Should a Talent's busy blocks (private, FR-7) also make the enquiry form show "not available" (FR-38)? It helps the Talent but reveals that a block exists.
+- How long are agreements kept, and what is anonymised, when one side deletes their account (FR-3a)? The agreement is evidence for the other side.
+- What must the acceptance record capture to hold up as evidence (a lawyer's review of the agreement template, before real use)?
+- Posters without an Indian mobile number: allow email-only accounts for accepting proposals (FR-3, NFR-37)?
+- Artist interviews (5 to 10 in Bengaluru) to confirm that enquiries and written agreements are a real pain, and which policies artists state up front.
 
 ## Next
 
